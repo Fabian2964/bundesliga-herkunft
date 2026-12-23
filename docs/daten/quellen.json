@@ -1,0 +1,50 @@
+[
+ {
+  "id": "wikidata",
+  "name": "Wikidata: Spieler, Vereine, Geburtsorte",
+  "url": "https://www.wikidata.org/wiki/Q82595",
+  "rolle": "Hauptdaten",
+  "lizenz": {
+   "name": "CC0 1.0",
+   "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+   "status": "frei"
+  },
+  "stand": "2026-12",
+  "abgerufen": "2026-12-23",
+  "rhythmus": "wöchentlich",
+  "hoechstalterMonate": 2
+ },
+ {
+  "id": "gemeinden",
+  "name": "Statistisches Bundesamt: Gemeindeverzeichnis",
+  "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/_inhalt.html",
+  "rolle": "Ergänzung",
+  "lizenz": {
+   "name": "Nutzung mit Quellenangabe frei",
+   "url": "https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html",
+   "status": "frei"
+  },
+  "stand": "2025-12-31",
+  "abgerufen": "2026-12-22",
+  "rhythmus": "vierteljährlich, Einwohner jährlich",
+  "hoechstalterMonate": 30,
+  "bearbeitet": "Eigene Berechnung"
+ },
+ {
+  "id": "vg250",
+  "name": "© BKG (2026), Verwaltungsgebiete 1:250.000 (VG250)",
+  "url": "https://www.bkg.bund.de",
+  "rolle": "Ergänzung",
+  "lizenz": {
+   "name": "dl-de/by-2-0",
+   "url": "https://www.govdata.de/dl-de/by-2-0",
+   "status": "frei"
+  },
+  "stand": "2025-12-31",
+  "abgerufen": "2026-12-22",
+  "rhythmus": "jährlich",
+  "hoechstalterMonate": 30,
+  "bearbeitet": "Grenzen vereinfacht",
+  "datenquellen": "https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf"
+ }
+]

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Ort eingeben und sehen, welche Bundesliga-Profis dort geboren sind. Alle Spielzeiten seit 1963.">
+<title>Welche Bundesliga-Profis kommen aus meiner Region?</title>
+<link rel="icon" href="symbol.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Welche Bundesliga-Profis kommen aus meiner Region?</h1>
+  <p>Ort eingeben und sehen, wer dort geboren ist. Alle Spielzeiten seit 1963.</p>
+</header>
+<p id="warnung" class="karte warnung" role="status" hidden>Diese Daten sind älter als vorgesehen. Aktuelle Spieler können fehlen.</p>
+<form id="form" autocomplete="off" role="search">
+  <div class="suchfeld">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+    <input id="suche" type="text" enterkeyhint="search" autocapitalize="words" spellcheck="false" placeholder="Ort, Landkreis oder Spieler" aria-label="Ort, Landkreis oder Spieler" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list">
+    <button type="button" id="leeren" aria-label="Eingabe löschen" hidden>×</button>
+    <ul id="treffer" role="listbox" aria-label="Vorschläge" hidden></ul>
+  </div>
+  <p class="hinweis" id="suchhinweis" role="status"></p>
+</form>
+<div class="spalten">
+<section id="ergebnis" aria-labelledby="region" tabindex="-1">
+  <div class="karte haupt" aria-live="polite">
+    <h2 id="region">–</h2>
+    <p class="gross" id="anzahl">–</p>
+    <p id="einordnung"></p>
+    <p class="hinweis" id="ortsinfo"></p>
+  </div>
+  <ul class="gruppe liste" id="spieler" aria-label="Spieler"></ul>
+  <button type="button" class="knopf" id="mehr" hidden></button>
+  <div id="nachbarn">
+    <h3>In der Nähe</h3>
+    <div class="gruppe" id="nahe"></div>
+  </div>
+</section>
+<section aria-labelledby="karte-titel">
+  <h2 id="karte-titel" class="titel">Die Deutschlandkarte</h2>
+  <fieldset class="segment">
+    <legend class="verborgen">Zeitraum der Karte und Ranglisten</legend>
+    <label><input type="radio" name="ab" value="1963" checked><span>Seit 1963</span></label>
+    <label><input type="radio" name="ab" value="2000"><span>Seit 2000</span></label>
+    <label><input type="radio" name="ab" value="2015"><span>Seit 2015</span></label>
+  </fieldset>
+  <div class="karte">
+    <p class="hinweis oben">Profis je 100.000 Einwohner. Kreis antippen.</p>
+    <div class="flaeche">
+      <svg id="karte" role="img" aria-label="Karte der Kreise, eingefärbt nach Profis je 100.000 Einwohner. Dieselben Zahlen stehen in der Rangliste und über die Suche bereit."></svg>
+      <div id="schild" aria-hidden="true" hidden></div>
+    </div>
+    <button type="button" class="knopf flach" id="lupe" aria-pressed="false">Region vergrößern</button>
+    <ul class="legende" id="legende" aria-label="Farben der Karte"></ul>
+  </div>
+</section>
+</div>
+<section aria-labelledby="osten-titel">
+  <h2 id="osten-titel" class="titel">Der Osten fehlt</h2>
+  <div class="karte">
+    <p class="aussage" id="osten-aussage"></p>
+    <div id="balken"></div>
+    <p class="hinweis" id="osten-hinweis"></p>
+  </div>
+</section>
+<section aria-labelledby="rang-titel">
+  <h2 id="rang-titel" class="titel">Die Rangliste</h2>
+  <fieldset class="segment">
+    <legend class="verborgen">Rangliste sortieren</legend>
+    <label><input type="radio" name="nach" value="dichte" checked><span>Je Einwohner</span></label>
+    <label><input type="radio" name="nach" value="anzahl"><span>Nach Anzahl</span></label>
+  </fieldset>
+  <ol class="gruppe rang" id="rang"></ol>
+  <p class="hinweis" id="rang-hinweis"></p>
+</section>
+<details class="methodik">
+  <summary>Methodik, Quellen und Grenzen</summary>
+  <p>Gezählt wird, wer in Deutschland geboren ist und während einer Bundesliga-Saison der Männer im Kader eines Erstligisten stand. Auch Spieler ohne Einsatz können dabei sein. Grundlage sind die Vereinsstationen in der freien Datenbank Wikidata.</p>
+  <p id="umfang"></p>
+  <p>Es zählt der Geburtsort, nicht der Heimatverein. Viele Kinder kommen in der Klinik der nächsten Stadt zur Welt. Deshalb liegen kleine Städte mit Geburtsklinik oft weit vorn und die Landkreise drumherum zurück.</p>
+  <p>Wikidata nennt für Wechsel meist nur das Jahr. Die erste oder letzte Saison bei einem Verein kann deshalb um ein Jahr abweichen, kurze Leihen können fehlen. Bei Spielern bis in die achtziger Jahre ist die Datenbank lückenhafter.</p>
+  <p>Auch die Kader seit etwa 2015 sind unvollständig. Bei manchen Spielern fehlt der letzte Verein oder dessen Ende. Dann steht dort nur „ab 2012“, und spätere Saisons sind nicht mitgezählt. Das betrifft auch einzelne aktive Spieler. Die laufende Saison ist nur bei Spielern vermerkt, deren Station frisch belegt ist.</p>
+  <p>Orte sind den heutigen Kreisen zugeordnet, die Einwohnerzahlen sind die heutigen. Zum Osten zählen Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen, nicht Berlin.</p>
+  <ul id="quellen"></ul>
+</details>
+<p class="hinweis fuss">Ohne Anmeldung, ohne Cookies. Ihre Eingaben bleiben auf Ihrem Gerät.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

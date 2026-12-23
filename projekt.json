@@ -4,5 +4,5 @@
   "kernfrage": "Welche Bundesliga-Profis sind in meiner Region geboren?",
   "eingabe": "Ort, Landkreis oder Spieler",
   "zusatznutzen": "Suche für jede Gemeinde und jeden Kreis über alle Spielzeiten seit 1963, mit Karte und Rang je Einwohner. Dazu der Anteil ostdeutscher Spieler im Zeitverlauf.",
-  "freigabe": null
+  "freigabe": { "von": "Fabian", "am": "2026-12-23" }
 }

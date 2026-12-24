@@ -2,7 +2,7 @@
 import { fileURLToPath } from "node:url";
 import { hole, speichere } from "./holen.mjs";
 import { liesGemeinden } from "./gemeinden.mjs";
-import { abschnitte, endeOffen, kreisDesOrts, mindestSpieler, naechsterBeginn, saisonsDerStation, vereine } from "./kader.mjs";
+import { abschnitte, endeOffen, kleineKader, kreisDesOrts, mindestSpieler, naechsterBeginn, saisonsDerStation, vereine } from "./kader.mjs";
 import { frage, frageAlle } from "./wikidata.mjs";
 import { blatt } from "./xlsx.mjs";
 
@@ -10,6 +10,7 @@ const ordner = fileURLToPath(new URL("../docs/daten/", import.meta.url));
 const BUNDESLIGA = "wd:Q82595", MANN = "Q6581097", DEUTSCHLAND = "Q183";
 const DESTATIS = "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GVAuszugQ/";
 const NAME = (was, ziel) => ["de", "mul", "en"].map(s => `OPTIONAL { ${was} rdfs:label ${ziel}_${s} FILTER(LANG(${ziel}_${s}) = "${s}") }`).join(" ") + ` BIND(COALESCE(${ziel}_de, ${ziel}_mul, ${ziel}_en) AS ${ziel})`;
+const FRUEHER_BERLIN = ["Q56036", "Q56037"]; // West-Berlin und Ost-Berlin haben keinen Gemeindeschlüssel.
 const gruppiere = (zeilen, feld) => zeilen.reduce((m, z) => m.set(z[feld], [...(m.get(z[feld]) ?? []), z]), new Map());
 
 async function ladeGemeinden() {
@@ -25,8 +26,8 @@ async function ladeGemeinden() {
 
 async function ladeOrte(orte) {
   // Vom Geburtsort aufwärts, bis ein Gemeinde- oder Kreisschlüssel gefunden ist.
-  const ebenen = new Map(orte.map(o => [o, []]));
-  let lage = new Map(orte.map(o => [o, [o]]));
+  const ebenen = new Map(orte.map(o => [o, FRUEHER_BERLIN.includes(o) ? [["11000000"]] : []]));
+  let lage = new Map(orte.filter(o => !FRUEHER_BERLIN.includes(o)).map(o => [o, [o]]));
   for (let stufe = 0; stufe < 5 && lage.size; stufe++) {
     const zeilen = gruppiere(await frageAlle([...lage.values()].flat(), 300, w => `SELECT ?g ?ags ?ueber WHERE { VALUES ?g { ${w} } OPTIONAL { ?g wdt:P439 ?ags } OPTIONAL { ?g wdt:P131 ?ueber } }`), "g");
     const naechste = new Map();
@@ -45,7 +46,8 @@ async function ladeOrte(orte) {
 async function ladeSpieler({ kreise, gemeinden }) {
   const heute = new Date();
   const saisonTeams = await frage(`SELECT ?saison ?team ?name WHERE { ?s wdt:P3450 ${BUNDESLIGA}; wdt:P580 ?saison; wdt:P1923 ?team . OPTIONAL { ?team rdfs:label ?name FILTER(LANG(?name) = "de") } }`);
-  const eltern = await frageAlle(saisonTeams.map(z => z.team), 100, w => `SELECT ?team ?verein ?name WHERE { VALUES ?team { ${w} } ?team wdt:P831|wdt:P361 ?verein . ?verein rdfs:label ?name FILTER(LANG(?name) = "de") }`);
+  // Nur P831 (Stammverein). P361 (Teil von) führt auch zu Aktiengesellschaften und zum Börsenindex CDAX.
+  const eltern = await frageAlle(saisonTeams.map(z => z.team), 100, w => `SELECT ?team ?verein ?name WHERE { VALUES ?team { ${w} } ?team wdt:P831 ?verein . ?verein rdfs:label ?name FILTER(LANG(?name) = "de") }`);
   const liga = vereine(saisonTeams, eltern);
   const saison = Math.max(...[...liga.vereine.values()].flatMap(v => [...v.saisons]));
   for (let s = 1963; s <= saison; s++) {
@@ -78,7 +80,8 @@ async function ladeSpieler({ kreise, gemeinden }) {
   const orte = await ladeOrte([...new Set([...kader.values()].flatMap(k => k.angaben.map(a => a.ort)).filter(o => /^Q\d+$/.test(o ?? "")))]);
   // Staat und Bundesländer (Q1221156) haben einen Mittelpunkt, der als Geburtsort falsch wäre.
   const zuGross = new Set([DEUTSCHLAND, ...(await frage("SELECT ?l WHERE { ?l wdt:P31 wd:Q1221156 }")).map(z => z.l)]);
-  const spieler = [], zaehler = { gesamt: kader.size, ohneOrt: 0, ausserhalb: 0 }, jeSaison = {};
+  const spieler = [], zaehler = { gesamt: kader.size, ohneOrt: 0, ausserhalb: 0 }, jeSaison = {}, luecken = kleineKader(liga.vereine, kader.values());
+  if (luecken.length) throw new Error(`Wikidata: Kader fast leer: ${luecken.slice(0, 10).join(", ")}`);
   for (const [id, { geboren, angaben, jeVerein, offen }] of [...kader].sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)))) {
     for (const s of new Set([...jeVerein.values()].flat())) jeSaison[s] = (jeSaison[s] ?? 0) + 1;
     const geburtsorte = angaben.filter(a => orte.has(a.ort)).sort((a, b) => (a.ort < b.ort ? -1 : 1));

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { abschnitte, endeOffen, kreisDesOrts, mindestSpieler, naechsterBeginn, saisonsDerStation, vereine } from "../werkzeug/kader.mjs";
+import { abschnitte, endeOffen, kleineKader, kreisDesOrts, mindestSpieler, naechsterBeginn, saisonsDerStation, vereine } from "../werkzeug/kader.mjs";
 import { umrisse } from "../werkzeug/umriss.mjs";
 
 const lies = datei => JSON.parse(readFileSync(new URL(`../docs/daten/${datei}`, import.meta.url), "utf8"));
@@ -64,4 +64,14 @@ test("ausgelieferte Daten passen zusammen", () => {
   }
   const { jeSaison, saison } = lies("umfang.json")[0];
   for (let i = 1963; i <= saison; i++) assert.ok(jeSaison[i] >= mindestSpieler(i), `Saison ${i}`);
+});
+test("fast leere Kader fallen auf", () => {
+  const liga = new Map([["a", { name: "A", saisons: new Set([2000, 2001]) }]]), kader = [{ jeVerein: new Map([["a", [2000]]]) }];
+  assert.deepEqual(kleineKader(liga, kader, 1), ["A 2001"]);
+});
+test("Borussia Dortmund, VfB Stuttgart und in West-Berlin Geborene sind vollständig dabei", () => {
+  const spieler = lies("spieler.json"), stationen = name => spieler.find(s => s.name === name)?.vereine.map(v => v[0]) ?? [];
+  assert.ok(stationen("Kevin Großkreutz").includes("Borussia Dortmund"));
+  assert.ok(stationen("Guido Buchwald").includes("VfB Stuttgart"));
+  assert.equal(spieler.find(s => s.name === "Jérôme Boateng")?.kreis, "11000");
 });

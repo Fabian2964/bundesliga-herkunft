@@ -91,3 +91,10 @@ export function kreisDesOrts(ebenen, punkt, kreise, gemeinden) {
 
 // Bis 2020 sind die Kader gut gepflegt, danach trägt Wikidata noch nach. Zu Saisonbeginn sind es am wenigsten.
 export const mindestSpieler = saison => (saison <= 2020 ? 180 : 40);
+
+// Vereine, denen bis 2020 in einer Saison fast alle Spieler fehlen. Fängt falsch zugeordnete Vereine ab.
+export function kleineKader(vereine, kader, mindestens = 5) {
+  const zahl = new Map();
+  for (const { jeVerein } of kader) for (const [v, jahre] of jeVerein) for (const s of new Set(jahre)) zahl.set(`${v} ${s}`, (zahl.get(`${v} ${s}`) ?? 0) + 1);
+  return [...vereine].flatMap(([id, v]) => [...v.saisons].filter(s => s <= 2020 && (zahl.get(`${id} ${s}`) ?? 0) < mindestens).map(s => `${v.name} ${s}`));
+}

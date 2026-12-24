@@ -31,11 +31,12 @@ Der Kreis kommt aus dem Gemeindeschlüssel des Geburtsorts oder des übergeordne
 - Bei Spielern bis in die achtziger Jahre fehlt öfter der Geburtsort (Zahl in `umfang.json`).
 - Kader seit etwa 2015 sind unvollständig, die laufende Saison am stärksten (Zahlen je Saison in `umfang.json`). Vielen Stationen fehlt das Ende, auch bei aktiven Spielern wie Christian Günter oder Oliver Baumann. Aussagen stützen sich deshalb auf Jahrzehnte, nicht auf die laufende Saison.
 - Stationen ohne Anfangsjahr fehlen.
+- West-Berlin und Ost-Berlin zählen zu Berlin. Steht als Geburtsort nur „Bundesrepublik Deutschland“ oder „DDR“, fehlt der Spieler.
 - Spieler ohne Einsatz können enthalten sein.
 
 ### Aktualisieren
 
-Spieler und Einwohner lädt GitHub jeden Dienstag. Der Lauf bricht ab, wenn eine Saison bis 2020/21 weniger als 180 oder eine spätere weniger als 40 Spieler hat, Vereine fehlen oder mehr als ein Zehntel der Einträge wegfällt. Ändern sich Kreise zum Jahreswechsel, schlägt ein Test fehl. Dann `npm run karte` ausführen. Die Kreisgrenzen aktualisiert GitHub nicht selbst.
+Spieler und Einwohner lädt GitHub jeden Dienstag. Der Lauf bricht ab, wenn eine Saison bis 2020/21 weniger als 180 oder eine spätere weniger als 40 Spieler hat, bis 2020/21 ein Verein fast ohne Spieler ist, Vereine fehlen oder mehr als ein Zehntel der Einträge wegfällt. Ändern sich Kreise zum Jahreswechsel, schlägt ein Test fehl. Dann `npm run karte` ausführen. Die Kreisgrenzen aktualisiert GitHub nicht selbst.
 
 ## Befehle
 

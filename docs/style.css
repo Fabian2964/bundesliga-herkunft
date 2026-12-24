@@ -66,6 +66,34 @@ button:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--blau)
 @media (prefers-color-scheme:dark){#treffer,#treffer li{--karte:#2c2c2e;--feld:#48484a}#treffer small{color:#c7c7cc}}
 #suchhinweis{text-align:center;min-height:0}
 #suchhinweis:empty{display:none}
+.filter{max-width:600px;margin:12px auto 0}
+.auswahl{display:flex}
+.auswahl+.auswahl{margin-top:8px}
+.auswahl label{flex:1;min-width:0;position:relative;display:block;min-height:60px;padding:0}
+.auswahl label+label{border-top:0;border-left:1px solid var(--linie)}
+.auswahl label>span{position:absolute;left:14px;top:9px;margin:0;font-size:13px;color:var(--grau);pointer-events:none}
+.auswahl label::after{content:"";position:absolute;right:14px;bottom:17px;width:7px;height:7px;border:solid var(--grau);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;width:100%;height:60px;padding:24px 28px 6px 14px;font:inherit;color:var(--text);background:none;border:0;border-radius:12px;text-overflow:ellipsis;cursor:pointer}
+select option,select optgroup{color:var(--text);background:var(--karte)}
+.aktiv select{color:var(--blau);font-weight:600}
+select:focus-visible{outline:3px solid var(--blau);outline-offset:1px}
+/* Auf dem Handy als Liste: Beschriftung links, voller Wert rechts. */
+@media (max-width:519px){
+  .auswahl{flex-direction:column}
+  .auswahl label{min-height:44px}
+  .auswahl label+label{border-left:0;border-top:1px solid var(--linie)}
+  .auswahl label>span{top:0;line-height:44px;font-size:17px;color:var(--text)}
+  .auswahl label::after{bottom:21px}
+  select{height:44px;padding:0 32px 0 120px;color:var(--grau);text-align:right;text-align-last:right}
+  #titel{padding-left:64px}
+}
+#marken{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+#marken button{min-height:44px;padding:4px 14px;border-radius:22px;background:var(--karte);color:var(--blau);font-size:15px}
+#marken button::after{content:"×";margin-left:8px;font-size:18px;line-height:1}
+.stand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 0 14px}
+.stand .hinweis{margin:0}
+#zurueck{flex:none;min-height:44px;padding:0 10px;background:none;color:var(--blau);font-size:15px}
+.klein.titelzeile{color:var(--text)}
 .spalten{margin-top:20px;align-items:start}
 .spalten .titel{margin-top:12px}
 @media (min-width:760px){.spalten .titel{margin-top:0}}

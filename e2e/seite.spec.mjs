@@ -11,7 +11,7 @@ for (const farbe of ["light", "dark"]) {
     await page.goto("/");
     await expect(page.locator("#quellen li").first()).toBeAttached();
     for (const auf of await page.locator("details > summary").all()) await auf.click();
-    await page.getByRole("combobox").fill("ham");
+    await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("ham");
     await expect(page.getByRole("option").first()).toBeVisible();
     // Vor axe prüfen: Testwerkzeuge fügen eigene Stile ein, die die Inhaltsrichtlinie in WebKit meldet.
     expect(fehler).toEqual([]);
@@ -46,7 +46,7 @@ test("sendet nichts nach außen", async ({ page }) => {
 test("findet über den Ort die Profis der Region", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#region")).toHaveText("Frankfurt am Main");
-  await page.getByRole("combobox").fill("pulh");
+  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("pulh");
   await page.getByRole("option", { name: /Pulheim/ }).click();
   await expect(page.locator("#region")).toHaveText("Rhein-Erft-Kreis");
   await expect(page.locator("#ortsinfo")).toContainText("Pulheim selbst");
@@ -56,7 +56,7 @@ test("findet über den Ort die Profis der Region", async ({ page }) => {
 test("lässt sich mit der Tastatur bedienen", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#quellen li").first()).toBeAttached();
-  await page.getByRole("combobox").fill("toni kroos");
+  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("toni kroos");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
@@ -68,7 +68,7 @@ test("lässt sich mit der Tastatur bedienen", async ({ page }) => {
 test("meldet, wenn nichts gefunden wird", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#quellen li").first()).toBeAttached();
-  await page.getByRole("combobox").fill("xyzxyz");
+  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("xyzxyz");
   await expect(page.locator("#suchhinweis")).toContainText("Nichts gefunden");
 });
 
@@ -82,9 +82,50 @@ test("Karte, Zeitraum, Rangliste und Adresse hängen zusammen", async ({ page })
   const vorher = await page.locator("#rang li").first().textContent();
   await page.getByRole("radio", { name: "Nach Anzahl" }).check();
   await expect(page.locator("#rang li").first()).toContainText("Berlin");
-  await page.getByRole("radio", { name: "Seit 2015" }).check();
-  await expect(page.locator("#rang-hinweis")).toContainText("seit 2015");
+  await page.getByLabel("Zeitraum").selectOption("2010");
+  await expect(page.locator("#rang-hinweis")).toContainText("seit 2010");
   expect(vorher).not.toContain("Berlin");
   await page.locator("#rang button").first().click();
   await expect(page.locator("#region")).toHaveText("Berlin");
+});
+
+test("ein Filter gilt für Region, Karte, Rangliste und Adresse", async ({ page }) => {
+  await page.goto("/");
+  const zahl = async () => parseInt(await page.locator("#anzahl").textContent());
+  await expect(page.locator("#anzahl")).toContainText("Profis");
+  const alle = await zahl();
+  await page.getByLabel("Zeitraum").selectOption("2000");
+  expect(await zahl()).toBeLessThan(alle);
+  await expect(page.getByLabel("Von Saison")).toBeHidden();
+  await page.getByLabel("Zeitraum").selectOption("eigen");
+  await page.getByLabel("Bis Saison").selectOption("1999");
+  await expect(page.getByLabel("Von Saison")).toHaveValue("1999");
+  await page.getByLabel("Von Saison").selectOption("1990");
+  await page.getByLabel("Verein", { exact: true }).selectOption("FC Bayern München");
+  await page.getByLabel("Verein", { exact: true }).selectOption("Borussia Dortmund");
+  await page.getByLabel("Titel").selectOption("w");
+  for (const id of ["#karte-hinweis", "#rang-hinweis"]) await expect(page.locator(id)).toContainText("von 1990/91 bis 1999/2000, FC Bayern München oder Borussia Dortmund, Weltmeister");
+  const adresse = /#06412&zeit=1990-1999&verein=fc-bayern-munchen,borussia-dortmund&titel=w$/, stand = await page.locator("#filterstand").textContent();
+  await expect(page).toHaveURL(adresse);
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map(v => v.id)).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.reload();
+  await expect(page.locator("#filterstand")).toHaveText(stand);
+  await page.getByRole("button", { name: "Borussia Dortmund entfernen" }).click();
+  await expect(page).toHaveURL(/verein=fc-bayern-munchen&/);
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect(page).toHaveURL(/#06412$/);
+  expect(await zahl()).toBe(alle);
+});
+
+test("ein gesuchter Spieler ist trotz Filter zu sehen", async ({ page }) => {
+  await page.goto("/#06412&titel=w");
+  await expect(page.locator("#filterstand")).toContainText("Profis in ganz Deutschland");
+  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("florian wirtz");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#spieler li").first()).toContainText("Florian Wirtz");
+  await expect(page.locator("#filterstand")).toContainText("Filter zurückgesetzt");
+  await expect(page.getByLabel("Titel")).toHaveValue("");
 });

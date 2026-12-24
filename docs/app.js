@@ -4,6 +4,8 @@ import { auswertung, benenne, farbgrenzen, land, letzteSaison, naechste, ostAnte
 const $ = id => document.getElementById(id);
 const ganz = n => n.toLocaleString("de-DE");
 const komma = n => n.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Einzelne Treffer in großen Städten sollen nicht als 0,0 erscheinen.
+const dichte = d => d > 0 && d < 0.05 ? "unter 0,1" : komma(d);
 const prozent = n => `${Math.round(n * 100)} Prozent`;
 const wahl = name => document.querySelector(`input[name=${name}]:checked`).value;
 const element = (name, text = "", klasse = "") => Object.assign(document.createElement(name), { textContent: text, className: klasse });
@@ -63,7 +65,7 @@ function start([quellen, rohKreise, spieler, karte, umfang, gemeinden]) {
     $("region").textContent = k.stadt || /kreis|region/i.test(k.name) ? k.name : `Landkreis ${k.name}`;
     $("anzahl").textContent = profis(liste.length);
     $("einordnung").textContent = liste.length
-      ? `${komma(wert.dichte)} je 100.000 Einwohner. Platz ${wert.platz} von ${kreise.length} Kreisen.`
+      ? `${dichte(wert.dichte).replace("unter", "Unter")} je 100.000 Einwohner. Platz ${wert.platz} von ${kreise.length} Kreisen.`
       : jeKreis.has(k.id)
         ? `Mit diesem Filter ist hier niemand dabei. Ohne Filter: ${profis(jeKreis.get(k.id).length)}.`
         : "Hier ist noch kein Bundesliga-Profi geboren. Oft liegt die Geburtsklinik im Nachbarkreis.";
@@ -178,7 +180,7 @@ function start([quellen, rohKreise, spieler, karte, umfang, gemeinden]) {
     const nach = wahl("nach");
     $("rang").replaceChildren(...rangliste(zustand.plaetze, nach, 10).map(k => {
       const zeile = document.createElement("li");
-      zeile.append(kreisKnopf(k.id, nach === "anzahl" ? ganz(k.anzahl) : komma(k.dichte)));
+      zeile.append(kreisKnopf(k.id, nach === "anzahl" ? ganz(k.anzahl) : dichte(k.dichte)));
       return zeile;
     }));
     $("rang").hidden = !passende.length;
@@ -216,7 +218,7 @@ function start([quellen, rohKreise, spieler, karte, umfang, gemeinden]) {
     $("schild").hidden = !id || e.pointerType === "touch";
     if ($("schild").hidden) return;
     const wert = zustand.plaetze.get(id), rahmen = $("karte").parentNode.getBoundingClientRect(), x = e.clientX - rahmen.left;
-    $("schild").replaceChildren(element("b", kreis.get(id).titel), element("span", `${profis(wert.anzahl)}, ${komma(wert.dichte)} je 100.000`));
+    $("schild").replaceChildren(element("b", kreis.get(id).titel), element("span", `${profis(wert.anzahl)}, ${dichte(wert.dichte)} je 100.000`));
     $("schild").style.left = `${Math.min(Math.max(x, 90), rahmen.width - 90)}px`;
     $("schild").style.top = `${e.clientY - rahmen.top}px`;
   });

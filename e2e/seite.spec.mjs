@@ -129,3 +129,9 @@ test("ein gesuchter Spieler ist trotz Filter zu sehen", async ({ page }) => {
   await expect(page.locator("#filterstand")).toContainText("Filter zurückgesetzt");
   await expect(page.getByLabel("Titel")).toHaveValue("");
 });
+
+test("einzelne Treffer in großen Städten stehen nicht als 0,0 da", async ({ page }) => {
+  await page.goto("/#11000&verein=fc-bayern-munchen&titel=w");
+  await expect(page.locator("#anzahl")).toHaveText("1 Profi");
+  await expect(page.locator("#einordnung")).toContainText("Unter 0,1 je 100.000 Einwohner");
+});

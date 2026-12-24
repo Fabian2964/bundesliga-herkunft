@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { WELTMEISTER } from "../werkzeug/weltmeister.mjs";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { abschnitte, endeOffen, kleineKader, kreisDesOrts, mindestSpieler, naechsterBeginn, saisonsDerStation, vereine } from "../werkzeug/kader.mjs";
@@ -74,4 +75,10 @@ test("Borussia Dortmund, VfB Stuttgart und in West-Berlin Geborene sind vollstä
   assert.ok(stationen("Kevin Großkreutz").includes("Borussia Dortmund"));
   assert.ok(stationen("Guido Buchwald").includes("VfB Stuttgart"));
   assert.equal(spieler.find(s => s.name === "Jérôme Boateng")?.kreis, "11000");
+});
+test("Titel stimmen bei bekannten Spielern", () => {
+  const titel = name => lies("spieler.json").find(s => s.name === name)?.titel;
+  // Kroos: Weltmeister 2014, Champions League mit Bayern und Real Madrid, Meister mit Bayern. Reus gewann keinen der drei Titel.
+  for (const [name, erwartet] of [["Toni Kroos", "wcm"], ["Franz Beckenbauer", "wcm"], ["Andreas Möller", "wcm"], ["Guido Buchwald", "wm"], ["Kai Havertz", "c"], ["Florian Wirtz", "m"], ["Marco Reus", ""]]) assert.equal(titel(name), erwartet, name);
+  assert.equal(lies("spieler.json").filter(s => s.titel.includes("w")).length, Object.values(WELTMEISTER).flatMap(Object.keys).length);
 });

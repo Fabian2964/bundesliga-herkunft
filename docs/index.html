@@ -26,6 +26,22 @@
   </div>
   <p class="hinweis" id="suchhinweis" role="status"></p>
 </form>
+<div class="filter" id="filter" role="group" aria-label="Spieler filtern">
+  <div class="gruppe auswahl">
+    <label><span>Zeitraum</span><select id="zeit" aria-label="Zeitraum"></select></label>
+    <label><span>Verein</span><select id="verein" aria-label="Verein"></select></label>
+    <label><span>Titel</span><select id="titel" aria-label="Titel"></select></label>
+  </div>
+  <div class="gruppe auswahl" id="eigen" hidden>
+    <label><span>Von Saison</span><select id="von" aria-label="Von Saison"></select></label>
+    <label><span>Bis Saison</span><select id="bis" aria-label="Bis Saison"></select></label>
+  </div>
+  <ul id="marken" aria-label="Gewählte Vereine" hidden></ul>
+  <div class="stand">
+    <p class="hinweis" id="filterstand" role="status"></p>
+    <button type="button" id="zurueck" hidden>Zurücksetzen</button>
+  </div>
+</div>
 <div class="spalten">
 <section id="ergebnis" aria-labelledby="region" tabindex="-1">
   <div class="karte haupt" aria-live="polite">
@@ -43,14 +59,8 @@
 </section>
 <section aria-labelledby="karte-titel">
   <h2 id="karte-titel" class="titel">Die Deutschlandkarte</h2>
-  <fieldset class="segment">
-    <legend class="verborgen">Zeitraum der Karte und Ranglisten</legend>
-    <label><input type="radio" name="ab" value="1963" checked><span>Seit 1963</span></label>
-    <label><input type="radio" name="ab" value="2000"><span>Seit 2000</span></label>
-    <label><input type="radio" name="ab" value="2015"><span>Seit 2015</span></label>
-  </fieldset>
   <div class="karte">
-    <p class="hinweis oben">Profis je 100.000 Einwohner. Kreis antippen.</p>
+    <p class="hinweis oben" id="karte-hinweis">Profis je 100.000 Einwohner. Kreis antippen.</p>
     <div class="flaeche">
       <svg id="karte" role="img" aria-label="Karte der Kreise, eingefärbt nach Profis je 100.000 Einwohner. Dieselben Zahlen stehen in der Rangliste und über die Suche bereit."></svg>
       <div id="schild" aria-hidden="true" hidden></div>
@@ -85,6 +95,7 @@
   <p>Es zählt der Geburtsort, nicht der Heimatverein. Viele Kinder kommen in der Klinik der nächsten Stadt zur Welt. Deshalb liegen kleine Städte mit Geburtsklinik oft weit vorn und die Landkreise drumherum zurück.</p>
   <p>Wikidata nennt für Wechsel meist nur das Jahr. Die erste oder letzte Saison bei einem Verein kann deshalb um ein Jahr abweichen, kurze Leihen können fehlen. Bei Spielern bis in die achtziger Jahre ist die Datenbank lückenhafter.</p>
   <p>Auch die Kader seit etwa 2015 sind unvollständig. Bei manchen Spielern fehlt der letzte Verein oder dessen Ende. Dann steht dort nur „ab 2012“, und spätere Saisons sind nicht mitgezählt. Das betrifft auch einzelne aktive Spieler. Die laufende Saison ist nur bei Spielern vermerkt, deren Station frisch belegt ist.</p>
+  <p>Weltmeister sind alle Spieler aus den deutschen Aufgeboten von 1954, 1974, 1990 und 2014, auch ohne Einsatz (<a href="https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_winning_players" rel="noopener">Quelle</a>). Als Deutscher Meister oder Champions-League-Sieger zählt, wer laut Wikidata in der Titelsaison zum Kader des Siegers gehörte, bei der Champions League auch im Ausland und im früheren Landesmeisterpokal. Meistertitel zählen ab 1963/64. Bei Wechseln mitten in der Saison kann das ungenau sein. Im Ausland Geborene wie Miroslav Klose sind nicht enthalten.</p>
   <p>Orte sind den heutigen Kreisen zugeordnet, die Einwohnerzahlen sind die heutigen. Zum Osten zählen Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen, nicht Berlin.</p>
   <ul id="quellen"></ul>
 </details>

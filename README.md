@@ -26,6 +26,10 @@ Wikidata nennt für jede Bundesliga-Saison die Vereine und für jeden Spieler di
 
 Der Kreis kommt aus dem Gemeindeschlüssel des Geburtsorts oder des übergeordneten Gebiets, sonst aus der nächstgelegenen Gemeinde (höchstens 5 Kilometer).
 
+### Titel
+
+`titel` enthält je Spieler die Buchstaben w (Weltmeister), c (Champions League und Landesmeisterpokal), m (Deutscher Meister seit 1963/64). Weltmeister stehen fest in `werkzeug/weltmeister.mjs`, bei einem neuen Titel dort ergänzen. Die übrigen ergeben sich aus dem Sieger einer Saison laut Wikidata und dem Kader dieser Saison, bei der Champions League auch mit Stationen im Ausland. Wer mitten in der Titelsaison wechselte, kann falsch zugeordnet sein.
+
 ### Bekannte Lücken
 
 - Bei Spielern bis in die achtziger Jahre fehlt öfter der Geburtsort (Zahl in `umfang.json`).

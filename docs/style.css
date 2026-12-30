@@ -144,3 +144,28 @@ fieldset.segment{padding:2px;margin-bottom:8px}
 @media (min-width:760px){.rang{columns:2;column-gap:0}.rang li{break-inside:avoid}.rang li:nth-child(6){border-top:0}}
 .fuss{text-align:center;margin-top:24px}
 @media (max-width:360px){.segment span{font-size:15px}}
+/* Spielerzeilen zum Aufklappen, Sortierung, Karte mit Ergebnis, Jahrgang */
+.liste li:not(.abschnitt):not(.stationen li){padding:0}
+.person{display:flex;flex-direction:column;gap:1px;width:100%;min-height:44px;padding:10px 40px 10px 16px;background:none;border-radius:0;text-align:left;position:relative}
+.person::after{content:"";position:absolute;right:18px;top:18px;width:8px;height:8px;border:solid var(--grau);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.person[aria-expanded=true]::after{top:22px;transform:rotate(225deg)}
+.liste>li:last-child .person[aria-expanded=false]{border-radius:0 0 12px 12px}
+.liste>li:first-child .person{border-radius:12px 12px 0 0}
+.stationen{list-style:none;margin:0 16px 12px;padding:4px 12px;background:var(--bg);border-radius:10px;font-size:15px}
+.liste .stationen li{flex-direction:row;justify-content:space-between;gap:12px;padding:6px 0}
+.liste .abschnitt{padding:14px 16px 6px;font-size:13px;font-weight:600;color:var(--grau)}
+.liste .abschnitt+li{border-top:0}
+.sortierung{margin-top:8px}
+.sortierung label{min-height:44px}
+.sortierung label>span{top:0;line-height:44px;font-size:17px;color:var(--text)}
+.sortierung label::after{bottom:21px}
+.sortierung select{height:44px;padding:0 32px 0 124px;color:var(--grau);text-align:right;text-align-last:right}
+#standort{max-width:600px;margin:4px auto 0;background:none}
+#teilhinweis{text-align:center}
+#teilhinweis:empty{display:none}
+.kartenwahl{margin-top:12px;text-align:center}
+.kartenwahl p{display:flex;flex-direction:column}
+.kartenwahl .knopf{background:var(--blau);color:var(--karte)}
+@media (min-width:760px){.kartenwahl{display:none}}
+#karte.land .gewaehlt{stroke-width:1.6}
+.gruppe>label>span.links{margin-left:0}

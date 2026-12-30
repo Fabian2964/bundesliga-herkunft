@@ -13,4 +13,4 @@ Die Seiten wurden als Text gelesen, nicht im Browser bedient.
 
 ## Zusatznutzen dieser Seite
 
-Unter den geprüften deutschen Angeboten lässt sich keines nach dem eigenen Ort durchsuchen. Diese Seite deckt jede Gemeinde und alle Spielzeiten seit 1963 ab, setzt die Zahl ins Verhältnis zu den Einwohnern und zeigt den Anteil ostdeutscher Spieler über die Jahrzehnte. Ohne Werbung und Anmeldung, wöchentlich aktualisiert.
+Unter den geprüften deutschen Angeboten lässt sich keines nach dem eigenen Ort durchsuchen. Diese Seite deckt jede Gemeinde und alle Spielzeiten seit 1963 ab, setzt die Zahl ins Verhältnis zu den Einwohnern und zeigt den Anteil ostdeutscher Spieler über die Jahrzehnte. Ohne Werbung und Anmeldung.

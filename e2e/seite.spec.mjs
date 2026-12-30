@@ -11,7 +11,7 @@ for (const farbe of ["light", "dark"]) {
     await page.goto("/");
     await expect(page.locator("#quellen li").first()).toBeAttached();
     for (const auf of await page.locator("details > summary").all()) await auf.click();
-    await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("ham");
+    await page.getByRole("combobox", { name: "Ort, Verein oder Spieler" }).fill("ham");
     await expect(page.getByRole("option").first()).toBeVisible();
     // Vor axe prüfen: Testwerkzeuge fügen eigene Stile ein, die die Inhaltsrichtlinie in WebKit meldet.
     expect(fehler).toEqual([]);
@@ -46,7 +46,7 @@ test("sendet nichts nach außen", async ({ page }) => {
 test("findet über den Ort die Profis der Region", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#region")).toHaveText("Frankfurt am Main");
-  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("pulh");
+  await page.getByRole("combobox", { name: "Ort, Verein oder Spieler" }).fill("pulh");
   await page.getByRole("option", { name: /Pulheim/ }).click();
   await expect(page.locator("#region")).toHaveText("Rhein-Erft-Kreis");
   await expect(page.locator("#ortsinfo")).toContainText("Pulheim selbst");
@@ -56,19 +56,19 @@ test("findet über den Ort die Profis der Region", async ({ page }) => {
 test("lässt sich mit der Tastatur bedienen", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#quellen li").first()).toBeAttached();
-  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("toni kroos");
+  await page.getByRole("combobox", { name: "Ort, Verein oder Spieler" }).fill("toni kroos");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page.locator("#region")).toHaveText("Landkreis Vorpommern-Greifswald");
-  await expect(page.locator("#spieler li").first()).toContainText("Toni Kroos");
+  await expect(page.locator("#spieler .person").first()).toContainText("Toni Kroos");
   await expect(page.getByRole("listbox")).toBeHidden();
 });
 
 test("meldet, wenn nichts gefunden wird", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#quellen li").first()).toBeAttached();
-  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("xyzxyz");
+  await page.getByRole("combobox", { name: "Ort, Verein oder Spieler" }).fill("xyzxyz");
   await expect(page.locator("#suchhinweis")).toContainText("Nichts gefunden");
 });
 
@@ -79,6 +79,7 @@ test("Karte, Zeitraum, Rangliste und Adresse hängen zusammen", async ({ page })
   await expect(page.locator("#karte")).toHaveClass(/nah/);
   await page.locator('#karte [data-id="13072"]').dispatchEvent("click");
   await expect(page).toHaveURL(/#13072$/);
+  await expect(page.locator("#kartenname")).toHaveText("Landkreis Rostock");
   const vorher = await page.locator("#rang li").first().textContent();
   await page.getByRole("radio", { name: "Nach Anzahl" }).check();
   await expect(page.locator("#rang li").first()).toContainText("Berlin");
@@ -123,9 +124,9 @@ test("ein Filter gilt für Region, Karte, Rangliste und Adresse", async ({ page 
 test("ein gesuchter Spieler ist trotz Filter zu sehen", async ({ page }) => {
   await page.goto("/#06412&titel=w");
   await expect(page.locator("#filterstand")).toContainText("Profis in ganz Deutschland");
-  await page.getByRole("combobox", { name: "Ort, Landkreis oder Spieler" }).fill("florian wirtz");
+  await page.getByRole("combobox", { name: "Ort, Verein oder Spieler" }).fill("florian wirtz");
   await page.keyboard.press("Enter");
-  await expect(page.locator("#spieler li").first()).toContainText("Florian Wirtz");
+  await expect(page.locator("#spieler .person").first()).toContainText("Florian Wirtz");
   await expect(page.locator("#filterstand")).toContainText("Filter zurückgesetzt");
   await expect(page.getByLabel("Titel")).toHaveValue("");
 });
@@ -134,4 +135,111 @@ test("einzelne Treffer in großen Städten stehen nicht als 0,0 da", async ({ pa
   await page.goto("/#11000&verein=fc-bayern-munchen&titel=w");
   await expect(page.locator("#anzahl")).toHaveText("1 Profi");
   await expect(page.locator("#einordnung")).toContainText("Unter 0,1 je 100.000 Einwohner");
+});
+
+const suchfeld = page => page.getByRole("combobox", { name: "Ort, Verein oder Spieler" });
+const bereit = page => expect(page.locator("#quellen li").first()).toBeAttached();
+const namen = page => page.locator("#spieler .person b").allTextContents();
+
+test("Spieler lassen sich sortieren und aufklappen", async ({ page }) => {
+  await page.goto("/#05315");
+  await bereit(page);
+  const abc = await namen(page), nach = n => n.split(" ").at(-1);
+  expect(abc.map(nach)).toEqual(abc.map(nach).sort((a, b) => a.localeCompare(b, "de")));
+  await page.getByLabel("Spieler sortieren nach").selectOption("jahrgang");
+  const jahre = (await page.locator("#spieler .person").allTextContents()).map(t => Number(t.match(/Jahrgang (\d{4})/)[1]));
+  expect(jahre).toEqual([...jahre].sort((a, b) => b - a));
+  await page.getByLabel("Spieler sortieren nach").selectOption("saisons");
+  const horn = page.locator("#spieler > li").filter({ hasText: "Timo Horn" });
+  await expect(horn.locator(".stationen")).toBeHidden();
+  await horn.getByRole("button").click();
+  await expect(horn.locator(".stationen li")).toHaveCount(4);
+  await page.reload();
+  await expect(page.getByLabel("Spieler sortieren nach")).toHaveValue("saisons");
+  await page.locator("#mehr").click();
+  await expect(page.locator("#mehr")).toBeHidden();
+  await expect(page.locator("#spieler .person").nth(6)).toBeFocused();
+});
+
+test("Suche kennt Vereine, Länder und Tippfehler", async ({ page }) => {
+  await page.goto("/");
+  await bereit(page);
+  await suchfeld(page).fill("BVB");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#region")).toHaveText("Deutschland");
+  await expect(page).toHaveURL(/#de&verein=borussia-dortmund$/);
+  await expect(page.getByLabel("Verein", { exact: true }).locator("option").first()).toHaveText("Borussia Dortmund");
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await suchfeld(page).fill("Bayern");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#region")).toHaveText("Bayern");
+  await expect(page.locator("#einordnung")).toContainText("von 16 Bundesländern");
+  await expect(page.locator("#nachbarn")).toBeHidden();
+  await suchfeld(page).fill("Frankfrut");
+  await expect(page.locator("#suchhinweis")).toContainText("Meinten Sie");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#region")).toHaveText("Frankfurt am Main");
+  await suchfeld(page).fill("50667");
+  await expect(page.locator("#suchhinweis")).toContainText("Postleitzahlen");
+});
+
+test("merkt sich Region und Geburtsjahr, der Link nur Ort und Spieler", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#ortsinfo")).toContainText("Beispiel");
+  await suchfeld(page).fill("pulheim");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#05362&ort=Pulheim$/);
+  await page.getByLabel("Ihr Geburtsjahr").fill("2003");
+  await expect(page.locator("#jahrgang-hinweis")).toContainText("Jahrgang 2003");
+  await expect(page.locator("#gleichalt .person").first()).toContainText("Jahrgang 2003");
+  await page.goto("about:blank");
+  await page.goto("/");
+  await expect(page.locator("#region")).toHaveText("Rhein-Erft-Kreis");
+  await expect(page.locator("#ortsinfo")).toContainText("Pulheim selbst");
+  await expect(page.getByLabel("Ihr Geburtsjahr")).toHaveValue("2003");
+  await suchfeld(page).fill("florian wirtz");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/spieler=Q\d+$/);
+  expect(page.url()).not.toContain("2003");
+  await page.reload();
+  await expect(page.locator("#spieler .person").first()).toContainText("Florian Wirtz");
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map(v => v.id)).toEqual([]);
+});
+
+test("Teilen reicht den Link weiter", async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = async daten => { window.geteilt = daten; }; });
+  await page.goto("/");
+  await bereit(page);
+  await page.getByRole("button", { name: "Ergebnis teilen" }).click();
+  const daten = await page.evaluate(() => window.geteilt);
+  expect(daten.url).toMatch(/#06412$/);
+  expect(daten.text).toMatch(/^Frankfurt am Main: \d+ Profis in der Bundesliga, seit 1963\.$/);
+});
+
+test("Standort wählt den Kreis", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 48.1372, longitude: 11.5755 });
+  await page.goto("/");
+  await bereit(page);
+  await page.getByRole("button", { name: "Meinen Standort verwenden" }).click();
+  await expect(page.locator("#region")).toHaveText("München");
+  await context.setGeolocation({ latitude: 48.2082, longitude: 16.3738 });
+  await page.reload();
+  await page.getByRole("button", { name: "Meinen Standort verwenden" }).click();
+  await expect(page.locator("#suchhinweis")).toContainText("außerhalb Deutschlands");
+});
+
+test("nach dem Tippen bleibt die Karte stehen und zeigt das Ergebnis", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/#05315");
+  await bereit(page);
+  await page.locator("#karte").evaluate(k => k.scrollIntoView());
+  const oben = () => page.locator("#karte").evaluate(k => Math.round(k.getBoundingClientRect().top)), vorher = await oben();
+  await page.locator('#karte [data-id="16069"]').dispatchEvent("click");
+  await expect(page.locator("#kartenname")).toHaveText("Landkreis Hildburghausen");
+  expect(Math.abs(await oben() - vorher)).toBeLessThanOrEqual(2);
+  await page.locator('#karte [data-id="09162"]').dispatchEvent("click");
+  await page.getByRole("button", { name: "Spieler ansehen" }).click();
+  await expect(page.locator("#region")).toBeInViewport();
 });

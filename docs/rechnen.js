@@ -66,13 +66,91 @@ export const naechste = (karte, id, zahl) => {
 export const schlicht = text => text.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/([aou])e/g, "$1").replace(/[^a-z0-9]+/g, " ").trim();
 
 // eintraege: { art, text, schluessel, ... } in der gewünschten Reihenfolge. Anfang schlägt Wortanfang, genaue Treffer zuerst.
+// kurz ist eine zweite Schreibweise wie "bvb".
 export function suche(eintraege, eingabe, laenge = 7) {
   const q = schlicht(eingabe);
   if (q.length < 2) return [];
   const stufen = [[], [], []];
   for (const e of eintraege) {
-    const stufe = e.schluessel === q ? 0 : e.schluessel.startsWith(q) ? 1 : e.schluessel.includes(" " + q) ? 2 : -1;
+    const stufe = e.schluessel === q || e.kurz === q ? 0 : e.schluessel.startsWith(q) ? 1 : e.schluessel.includes(" " + q) ? 2 : -1;
     if (stufe >= 0 && stufen[stufe].length < laenge) stufen[stufe].push(e);
   }
   return stufen.flat().slice(0, laenge);
+}
+
+// Kleinste Zahl an Tippfehlern (falscher, fehlender, überzähliger oder vertauschter Buchstabe),
+// mit der die Eingabe zum Anfang des Wortes passt.
+export function tippfehler(q, wort) {
+  let vorvor = [], vor = Array.from({ length: wort.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= q.length; i++) {
+    const zeile = [i];
+    for (let j = 1; j <= wort.length; j++) {
+      zeile[j] = Math.min(vor[j] + 1, zeile[j - 1] + 1, vor[j - 1] + (q[i - 1] === wort[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && q[i - 1] === wort[j - 2] && q[i - 2] === wort[j - 1]) zeile[j] = Math.min(zeile[j], vorvor[j - 2] + 1);
+    }
+    [vorvor, vor] = [vor, zeile];
+  }
+  return Math.min(...vor);
+}
+
+// Nur wenn die genaue Suche nichts findet: ein Tippfehler ab vier Buchstaben, zwei ab acht.
+export function aehnliche(eintraege, eingabe, laenge = 5) {
+  const q = schlicht(eingabe), erlaubt = q.length >= 8 ? 2 : 1;
+  if (q.length < 4 || /\d/.test(q)) return [];
+  const treffer = [];
+  for (const e of eintraege) {
+    const worte = e.schluessel.split(" ");
+    let fehler = Infinity;
+    for (let i = 0; i < worte.length; i++) {
+      const rest = worte.slice(i).join(" ").slice(0, q.length + erlaubt);
+      if (rest.length >= q.length - erlaubt) fehler = Math.min(fehler, tippfehler(q, rest) + (i ? 0.5 : 0));
+    }
+    if (fehler < erlaubt + 1) treffer.push([fehler, e]);
+  }
+  return treffer.sort((a, b) => a[0] - b[0]).slice(0, laenge).map(([, e]) => e);
+}
+
+// Nachname zum Sortieren: das letzte Wort, "Wolfgang de Beer" steht unter B. Bei "Cha Du-ri" steht der Nachname vorn.
+export const nachname = name => /-\p{Ll}/u.test(name.split(" ").at(-1)) ? name.split(" ")[0] : name.split(" ").at(-1);
+export const SORTIERUNG = { name: "Nachname", jahrgang: "Jahrgang, jüngste zuerst", saisons: "Meiste Saisons" };
+export function sortiere(liste, nach, { von, bis } = {}) {
+  const abc = (a, b) => nachname(a.name).localeCompare(nachname(b.name), "de") || a.name.localeCompare(b.name, "de");
+  const zahl = new Map(nach === "saisons" ? liste.map(s => [s, saisonZahl(s, von, bis)]) : []);
+  return [...liste].sort((a, b) => (nach === "jahrgang" ? b.jahr - a.jahr : nach === "saisons" ? zahl.get(b) - zahl.get(a) : 0) || abc(a, b));
+}
+
+// Jeder Verein einmal, dahinter die ganze Zeit in der Bundesliga: "1. FC Köln, VfL Bochum, 2010–2024".
+export const jahre = ([, von, bis, offen], saison) => offen ? `ab ${von}` : bis === saison ? `${von}–heute` : von === bis ? saisonText(von) : `${von}–${bis + 1}`;
+export function laufbahn(spieler, saison) {
+  const letzte = spieler.vereine.reduce((a, b) => (b[2] > a[2] ? b : a)), erste = Math.min(...spieler.vereine.map(v => v[1]));
+  return `${[...new Set(spieler.vereine.map(v => v[0]))].join(", ")}, ${jahre(["", erste, letzte[2], letzte[3]], saison)}`;
+}
+
+// Standort (Grad) auf die Karte umrechnen: UTM Zone 32, danach Ausschnitt und Maßstab aus werkzeug/umriss.mjs.
+// Ändert sich die Karte, prüft tests/rechnen.test.mjs die Lage bekannter Städte.
+const WEST = 280371.06, NORD = 6101486.88, MASS = 0.00099856252;
+export function aufKarte(breite, laenge) {
+  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), es = e2 / (1 - e2), rad = Math.PI / 180;
+  const p = breite * rad, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p) ** 2, C = es * c * c, A = (laenge - 9) * rad * c, N = a / Math.sqrt(1 - e2 * s * s);
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p));
+  const ost = 500000 + k0 * N * (A + (1 - t + C) * A ** 3 / 6 + (5 - 18 * t + t * t + 72 * C - 58 * es) * A ** 5 / 120);
+  const nord = k0 * (M + N * Math.tan(p) * (A * A / 2 + (5 - t + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * t + t * t + 600 * C - 330 * es) * A ** 6 / 720));
+  return [(ost - WEST) * MASS, (NORD - nord) * MASS];
+}
+// Kreis, in dem ein Punkt der Karte liegt. Enklaven sind Löcher im umgebenden Kreis.
+export function kreisBei(karte, [x, y]) {
+  return karte.find(({ pfad }) => {
+    let innen = false;
+    for (const ring of pfad.split("z")) {
+      const z = ring.match(/-?[\d.]+/g)?.map(Number);
+      if (!z) continue;
+      const punkte = [[z[0], z[1]]];
+      for (let i = 2; i < z.length; i += 2) punkte.push([punkte.at(-1)[0] + z[i], punkte.at(-1)[1] + z[i + 1]]);
+      punkte.forEach(([ax, ay], i) => {
+        const [bx, by] = punkte.at(i - 1);
+        if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) innen = !innen;
+      });
+    }
+    return innen;
+  })?.id ?? null;
 }

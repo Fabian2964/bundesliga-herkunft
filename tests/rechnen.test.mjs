@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { auswertung, benenne, farbgrenzen, letzteSaison, naechste, ostAnteil, ostBevoelkerung, passt, rangliste, saisonText, saisonZahl, schlicht, suche, vereinSchluessel, zeitText } from "../docs/rechnen.js";
+import { aehnliche, aufKarte, auswertung, benenne, farbgrenzen, kreisBei, laufbahn, letzteSaison, nachname, naechste, ostAnteil, ostBevoelkerung, passt, rangliste, saisonText, saisonZahl, schlicht, sortiere, suche, vereinSchluessel, zeitText } from "../docs/rechnen.js";
 
 const lies = datei => JSON.parse(readFileSync(new URL(`../docs/daten/${datei}`, import.meta.url), "utf8"));
 const kreise = [{ id: "01", name: "A", stadt: true, einwohner: 100000 }, { id: "14", name: "B", stadt: false, einwohner: 50000 }, { id: "09", name: "A", stadt: false, einwohner: 200000 }];
@@ -76,4 +76,38 @@ test("Geburtsorte stimmen mit dem Tagesspiegel überein", () => {
     assert.equal(s?.ort, ort);
     assert.equal(namen.get(s.kreis), kreis);
   }
+});
+
+test("Spieler sortieren", () => {
+  assert.deepEqual(["Wolfgang de Beer", "Cha Du-ri", "Joselu", "Eric Maxim Choupo-Moting"].map(nachname), ["Beer", "Cha", "Joselu", "Choupo-Moting"]);
+  const s = (name, jahr, von, bis) => ({ name, jahr, vereine: [["X", von, bis]] });
+  const liste = [s("Timo Zorn", 1990, 2010, 2020), s("Uwe Özil", 1995, 2015, 2015), s("Anna Ott", 1990, 2012, 2013)];
+  assert.deepEqual(sortiere(liste, "name").map(p => p.name), ["Anna Ott", "Uwe Özil", "Timo Zorn"]);
+  assert.deepEqual(sortiere(liste, "jahrgang").map(p => p.name), ["Uwe Özil", "Anna Ott", "Timo Zorn"]);
+  assert.deepEqual(sortiere(liste, "saisons").map(p => p.name), ["Timo Zorn", "Anna Ott", "Uwe Özil"]);
+  assert.equal(sortiere(liste, "saisons", { von: 2012, bis: 2013 })[0].name, "Anna Ott");
+});
+
+test("Laufbahn nennt jeden Verein einmal", () => {
+  assert.equal(laufbahn({ vereine: [["A", 2010, 2011], ["B", 2012, 2012], ["A", 2014, 2015]] }, 2026), "A, B, 2010–2016");
+  assert.equal(laufbahn({ vereine: [["A", 2020, 2026]] }, 2026), "A, 2020–heute");
+  assert.equal(laufbahn({ vereine: [["A", 2020, 2020]] }, 2026), "A, 2020/21");
+  assert.equal(laufbahn({ vereine: [["A", 2012, 2014, 1]] }, 2026), "A, ab 2012");
+});
+
+test("Tippfehler und Kurznamen", () => {
+  const liste = ["Frankfurt am Main", "Bayern", "Borussia Dortmund", "Florian Wirtz"].map(text => ({ text, schluessel: schlicht(text) }));
+  assert.equal(aehnliche(liste, "Frankfrut")[0].text, "Frankfurt am Main");
+  assert.equal(aehnliche(liste, "Dortmnud")[0].text, "Borussia Dortmund");
+  assert.equal(aehnliche(liste, "Wirts")[0].text, "Florian Wirtz");
+  assert.deepEqual(aehnliche(liste, "50667"), []);
+  assert.deepEqual(aehnliche(liste, "xyzxyz"), []);
+  assert.equal(suche([{ text: "HSV", schluessel: "hamburger sv", kurz: "hsv" }], "hsv").length, 1);
+});
+
+test("Standort trifft den richtigen Kreis", () => {
+  const karte = lies("karte.json");
+  const orte = { "06412": [50.1106, 8.6821], "11000": [52.5186, 13.4083], "09162": [48.1372, 11.5755], "02000": [53.5503, 9.9920], "05315": [50.9384, 6.9599], "14626": [51.1526, 14.9885], "01001": [54.7836, 9.4321], "08336": [47.6146, 7.6614], "13003": [54.0887, 12.1405], "05334": [50.7753, 6.0839], "09762": [47.8800, 10.6225], "09262": [48.5744, 13.4600] };
+  for (const [id, [breite, laenge]] of Object.entries(orte)) assert.equal(kreisBei(karte, aufKarte(breite, laenge)), id);
+  for (const [breite, laenge] of [[48.2082, 16.3738], [47.3769, 8.5417], [0, 0]]) assert.equal(kreisBei(karte, aufKarte(breite, laenge)), null);
 });

@@ -1,6 +1,6 @@
 # Welche Bundesliga-Profis kommen aus meiner Region?
 
-Ort, Landkreis oder Spieler eingeben und sehen, welche Bundesliga-Profis dort geboren sind, seit 1963. Statische Seite in `docs/`, alle Eingaben bleiben im Browser.
+Ort, Landkreis, Bundesland, Verein oder Spieler eingeben und sehen, welche Bundesliga-Profis dort geboren sind, seit 1963. Statische Seite in `docs/`, alle Eingaben bleiben im Browser. Region, Sortierung und Geburtsjahr merkt sich die Seite im `localStorage`, der Standort wird im Browser auf die Karte umgerechnet. Geteilte Links enthalten Region, Ort, Spieler und Filter, aber nie das Geburtsjahr.
 
 ## Daten
 
@@ -40,7 +40,7 @@ Der Kreis kommt aus dem Gemeindeschlüssel des Geburtsorts oder des übergeordne
 
 ### Aktualisieren
 
-Spieler und Einwohner lädt GitHub jeden Dienstag. Der Lauf bricht ab, wenn eine Saison bis 2020/21 weniger als 180 oder eine spätere weniger als 40 Spieler hat, bis 2020/21 ein Verein fast ohne Spieler ist, Vereine fehlen oder mehr als ein Zehntel der Einträge wegfällt. Ändern sich Kreise zum Jahreswechsel, schlägt ein Test fehl. Dann `npm run karte` ausführen. Die Kreisgrenzen aktualisiert GitHub nicht selbst.
+Die automatische Aktualisierung (`aktualisieren.yml`) ist seit Dezember 2026 auf Fabians Wunsch in GitHub abgeschaltet. Von Hand geht es mit `npm run daten`. Eingeschaltet lädt GitHub Spieler und Einwohner jeden Dienstag. Der Lauf bricht ab, wenn eine Saison bis 2020/21 weniger als 180 oder eine spätere weniger als 40 Spieler hat, bis 2020/21 ein Verein fast ohne Spieler ist, Vereine fehlen oder mehr als ein Zehntel der Einträge wegfällt. Ändern sich Kreise zum Jahreswechsel, schlägt ein Test fehl. Dann `npm run karte` ausführen und, falls der Test zum Standort fehlschlägt, `WEST`, `NORD` und `MASS` in `docs/rechnen.js` anpassen. Die Kreisgrenzen aktualisiert GitHub nicht selbst.
 
 ## Befehle
 

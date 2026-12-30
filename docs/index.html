@@ -20,10 +20,11 @@
 <form id="form" autocomplete="off" role="search">
   <div class="suchfeld">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
-    <input id="suche" type="text" enterkeyhint="search" autocapitalize="words" spellcheck="false" placeholder="Ort, Landkreis oder Spieler" aria-label="Ort, Landkreis oder Spieler" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list">
+    <input id="suche" type="text" enterkeyhint="search" autocapitalize="words" spellcheck="false" placeholder="Ort, Verein oder Spieler" aria-label="Ort, Verein oder Spieler" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list">
     <button type="button" id="leeren" aria-label="Eingabe löschen" hidden>×</button>
     <ul id="treffer" role="listbox" aria-label="Vorschläge" hidden></ul>
   </div>
+  <button type="button" class="knopf flach" id="standort" hidden>Meinen Standort verwenden</button>
   <p class="hinweis" id="suchhinweis" role="status"></p>
 </form>
 <div class="filter" id="filter" role="group" aria-label="Spieler filtern">
@@ -50,6 +51,11 @@
     <p id="einordnung"></p>
     <p class="hinweis" id="ortsinfo"></p>
   </div>
+  <button type="button" class="knopf" id="teilen">Ergebnis teilen</button>
+  <p class="hinweis" id="teilhinweis" role="status"></p>
+  <div class="gruppe auswahl sortierung" id="sortierfeld">
+    <label><span>Sortiert nach</span><select id="sortierung" aria-label="Spieler sortieren nach"></select></label>
+  </div>
   <ul class="gruppe liste" id="spieler" aria-label="Spieler"></ul>
   <button type="button" class="knopf" id="mehr" hidden></button>
   <div id="nachbarn">
@@ -65,11 +71,24 @@
       <svg id="karte" role="img" aria-label="Karte der Kreise, eingefärbt nach Profis je 100.000 Einwohner. Dieselben Zahlen stehen in der Rangliste und über die Suche bereit."></svg>
       <div id="schild" aria-hidden="true" hidden></div>
     </div>
+    <div class="kartenwahl">
+      <p><b id="kartenname"></b><span id="kartenzahl"></span></p>
+      <button type="button" class="knopf" id="ansehen">Spieler ansehen</button>
+    </div>
     <button type="button" class="knopf flach" id="lupe" aria-pressed="false">Region vergrößern</button>
     <ul class="legende" id="legende" aria-label="Farben der Karte"></ul>
   </div>
 </section>
 </div>
+<section aria-labelledby="jahrgang-titel">
+  <h2 id="jahrgang-titel" class="titel">Mein Jahrgang</h2>
+  <div class="gruppe">
+    <label><span class="links">Ihr Geburtsjahr</span><input id="geburtsjahr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1990" aria-describedby="jahrgang-hinweis"></label>
+  </div>
+  <p class="hinweis" id="jahrgang-hinweis" role="status"></p>
+  <ul class="gruppe liste" id="gleichalt" aria-label="Spieler Ihres Jahrgangs" hidden></ul>
+  <button type="button" class="knopf" id="gleichalt-mehr" hidden></button>
+</section>
 <section aria-labelledby="osten-titel">
   <h2 id="osten-titel" class="titel">Der Osten fehlt</h2>
   <div class="karte">
@@ -99,7 +118,7 @@
   <p>Orte sind den heutigen Kreisen zugeordnet, die Einwohnerzahlen sind die heutigen. Zum Osten zählen Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen, nicht Berlin.</p>
   <ul id="quellen"></ul>
 </details>
-<p class="hinweis fuss">Ohne Anmeldung, ohne Cookies. Ihre Eingaben bleiben auf Ihrem Gerät.</p>
+<p class="hinweis fuss">Ohne Anmeldung, ohne Cookies. Region, Sortierung und Geburtsjahr merkt sich nur Ihr Gerät. Auch Ihr Standort wird nicht übertragen.</p>
 </main>
 <script type="module" src="app.js"></script>
 </body>

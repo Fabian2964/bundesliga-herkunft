@@ -411,7 +411,7 @@ function start([quellen, rohKreise, spieler, karte, umfang, gemeinden]) {
       waehle({ kreis: id });
     }, fehler => {
       $("suchhinweis").textContent = fehler.code === 1 ? "Der Standort ist nicht freigegeben. Bitte geben Sie einen Ort ein." : "Der Standort ließ sich nicht bestimmen. Bitte geben Sie einen Ort ein.";
-    }, { timeout: 10000, maximumAge: 600000 });
+    }, { timeout: 10000, maximumAge: 0 });
   });
   $("zeit").append(...SCHRITTE.map(j => new Option(j === ERSTE ? "Alle" : `Seit ${j}`, j)), new Option("Von – bis", "eigen"));
   $("titel").append(new Option("Alle", ""), ...Object.entries(TITEL).map(([k, name]) => new Option(name, k)), new Option("Mindestens ein Titel", "alle"));
